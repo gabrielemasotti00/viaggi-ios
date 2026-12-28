@@ -13,8 +13,7 @@ import Observation
 
     init() {
         loadCountries()
-        if let url = Bundle.main.url(forResource: "cities", withExtension: "tsv"),
-           let text = try? String(contentsOf: url, encoding: .utf8) { cities = parseCities(text) }
+        Task { @MainActor in cities = await Task.detached { Store.loadCities() }.value }
         if FileManager.default.fileExists(atPath: file.path) {
             do { marks = try JSONDecoder().decode([Mark].self, from: Data(contentsOf: file)) }
             catch {
@@ -23,6 +22,12 @@ import Observation
                 self.error = "Non riesco a leggere i dati salvati. Ne ho tenuta una copia."
             }
         }
+    }
+
+    private static func loadCities() -> [City] {
+        guard let url = Bundle.main.url(forResource: "cities", withExtension: "tsv"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return parseCities(text)
     }
 
     private func loadCountries() {

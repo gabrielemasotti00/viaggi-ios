@@ -12,8 +12,9 @@ jobs:
         run: |
           mkdir data
           curl -fsSL -o "$RUNNER_TEMP/countries.geojson" https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson
-          curl -fsSL -o "$RUNNER_TEMP/cities.zip" https://download.geonames.org/export/dump/cities15000.zip
-          python3 scripts/data.py "$RUNNER_TEMP/countries.geojson" "$RUNNER_TEMP/cities.zip"
+          curl -fsSL -o "$RUNNER_TEMP/cities.zip" https://download.geonames.org/export/dump/cities1000.zip
+          curl -fsSL -o "$RUNNER_TEMP/alt.zip" https://download.geonames.org/export/dump/alternateNamesV2.zip
+          python3 scripts/data.py "$RUNNER_TEMP/countries.geojson" "$RUNNER_TEMP/cities.zip" "$RUNNER_TEMP/alt.zip"
       - run: brew install xcodegen && xcodegen generate
       - name: Build senza firma (la firma la fa SideStore)
         run: |

@@ -204,6 +204,9 @@ struct Stats: View {
                     }
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                Text("Dati: GeoNames (CC BY 4.0), Natural Earth").font(.caption2).foregroundStyle(.secondary)
+            }
             .navigationTitle("Statistiche")
         }
     }

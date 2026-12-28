@@ -2,9 +2,9 @@
 import Foundation
 func check(_ ok: Bool, _ what: String) { if !ok { print("FAIL: \(what)"); exit(1) } }
 
-let cities = parseCities("London\tGB\t51.5\t-0.12\t8000000\tLondon|Londra\nForlì\tIT\t44.2\t12.0\t118000\tForlì\nbad line")
+let cities = parseCities("1\tLondra\tGB\t51.5\t-0.12\t8000000\tlondon|londra\n2\tForlì\tIT\t44.2\t12.0\t118000\tforli\nbad line")
 check(cities.count == 2, "parse skips bad lines")
-check(search("londra", in: cities).first?.name == "London", "italian alias")
+check(search("londra", in: cities).first?.id == "city:1", "italian alias, stable id")
 check(search("forli", in: cities).first?.name == "Forlì", "accents ignored")
 check(search("l", in: cities).isEmpty, "one letter returns nothing")
 

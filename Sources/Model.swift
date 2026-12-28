@@ -21,11 +21,11 @@ struct Country: Identifiable {
 }
 
 struct City {
-    let name, iso2: String
+    let gid, name, iso2: String
     let lat, lon: Double
     let pop: Int
     let keys: [String]
-    var id: String { "city:\(iso2):\(name):\(lat),\(lon)" }
+    var id: String { "city:\(gid)" }   // GeoNames id: survives dataset updates
 }
 
 enum Status: String, Codable { case visited, wish }
@@ -63,9 +63,10 @@ func search(_ query: String, in cities: [City], limit: Int = 40) -> [City] {
 func parseCities(_ tsv: String) -> [City] {
     tsv.split(separator: "\n").compactMap { line in
         let f = line.split(separator: "\t", omittingEmptySubsequences: false)
-        guard f.count == 6, let lat = Double(f[2]), let lon = Double(f[3]), let pop = Int(f[4]) else { return nil }
-        return City(name: String(f[0]), iso2: String(f[1]), lat: lat, lon: lon, pop: pop,
-                    keys: f[5].split(separator: "|").map { fold(String($0)) })
+        guard f.count == 7, let lat = Double(f[3]), let lon = Double(f[4]), let pop = Int(f[5]) else { return nil }
+        // keys are folded by scripts/data.py, so launch does not fold 150k rows
+        return City(gid: String(f[0]), name: String(f[1]), iso2: String(f[2]), lat: lat, lon: lon, pop: pop,
+                    keys: f[6].split(separator: "|").map(String.init))
     }
 }
 
