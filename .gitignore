@@ -1,0 +1,6 @@
+data/
+build/
+sim/
+*.xcodeproj
+Sources/Info.plist
+check

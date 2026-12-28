@@ -1,0 +1,43 @@
+name: build-ipa
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test della logica
+        run: swiftc Sources/Model.swift test/main.swift -o check && ./check
+      - name: Dati mappa (Natural Earth, pubblico dominio) e città (GeoNames, CC BY 4.0)
+        run: |
+          mkdir data
+          curl -fsSL -o "$RUNNER_TEMP/countries.geojson" https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson
+          curl -fsSL -o "$RUNNER_TEMP/cities.zip" https://download.geonames.org/export/dump/cities15000.zip
+          python3 scripts/data.py "$RUNNER_TEMP/countries.geojson" "$RUNNER_TEMP/cities.zip"
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build senza firma (la firma la fa SideStore)
+        run: |
+          xcodebuild -project Viaggi.xcodeproj -scheme Viaggi -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Viaggi.app Payload/
+          zip -qr Viaggi.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Viaggi-ipa, path: Viaggi.ipa }
+      - name: Screenshot nel simulatore
+        run: |
+          PHONE=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild -project Viaggi.xcodeproj -scheme Viaggi -sdk iphonesimulator -destination "id=$PHONE" \
+            -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build
+          xcrun simctl boot $PHONE; xcrun simctl bootstatus $PHONE -b >/dev/null
+          xcrun simctl install $PHONE sim/Build/Products/Debug-iphonesimulator/Viaggi.app
+          # dati finti solo nel simulatore
+          DIR=$(xcrun simctl get_app_container $PHONE it.gabri.viaggi data)/Documents; mkdir -p "$DIR"
+          echo '[{"id":"ITA","name":"Italia","iso2":"IT","status":"visited","rating":5,"note":""},{"id":"MAR","name":"Marocco","iso2":"MA","status":"wish","rating":0,"note":""},{"id":"c1","name":"London","iso2":"GB","lat":51.5,"lon":-0.12,"status":"visited","rating":0,"note":""}]' > "$DIR/marks.json"
+          mkdir shots
+          for t in 0 1 2; do
+            xcrun simctl launch $PHONE it.gabri.viaggi -tab $t; sleep 12
+            xcrun simctl io $PHONE screenshot shots/tab$t.png
+            xcrun simctl terminate $PHONE it.gabri.viaggi
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: shots }
