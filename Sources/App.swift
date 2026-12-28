@@ -45,7 +45,7 @@ struct WorldMap: View {
                                                             span: .init(latitudeDelta: 120, longitudeDelta: 120)))) {
                 ForEach(Array(visited.union(wished)).sorted(), id: \.self) { id in
                     ForEach(store.shapes[id] ?? [], id: \.self) { poly in
-                        MapPolygon(poly).foregroundStyle((visited.contains(id) ? Color.teal : .orange).opacity(0.45))
+                        MapPolygon(poly).foregroundStyle((visited.contains(id) ? Color.teal : .orange).opacity(0.65))
                     }
                 }
                 ForEach(store.marks.filter(\.isCity)) { m in

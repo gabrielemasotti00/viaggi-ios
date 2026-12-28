@@ -6,7 +6,8 @@ geo, cities_zip, alt_zip = sys.argv[1:4]
 features = []
 for f in json.load(open(geo, encoding="utf-8"))["features"]:
     p = f["properties"]
-    iso2 = p.get("ISO_A2_EH", "")
+    # Ashmore and Cartier share "AU": a city must count Australia only
+    iso2 = "" if p["ADM0_A3"] == "ATC" else p.get("ISO_A2_EH", "")
     features.append({"type": "Feature", "geometry": f["geometry"], "properties": {
         "id": p["ADM0_A3"], "name": p.get("NAME_IT") or p["NAME"],
         "iso2": "" if iso2 == "-99" else iso2, "continent": p["CONTINENT"]}})
@@ -46,7 +47,7 @@ open("data/cities.tsv", "w", encoding="utf-8").write("\n".join(r[1] for r in row
 for gid, expected in {"3169070": "Roma", "3176959": "Firenze", "2643743": "Londra", "2988507": "Parigi"}.items():
     assert shown[gid] == expected, (gid, shown[gid])
 codes = [f["properties"]["iso2"] for f in features if f["properties"]["iso2"]]
-print("iso2 duplicati:", sorted({x for x in codes if codes.count(x) > 1}))
+assert len(codes) == len(set(codes)), sorted(x for x in set(codes) if codes.count(x) > 1)
 print("codici citta senza poligono:", sorted({overseas.get(c[8], c[8]) for c in cities} - set(codes)))
 for town in ["merzouga", "chefchaouen", "positano"]:
     print(town, any(town in r[1].split("\t")[6] for r in rows))

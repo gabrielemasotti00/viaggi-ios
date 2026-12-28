@@ -33,7 +33,7 @@ jobs:
           xcrun simctl install $PHONE sim/Build/Products/Debug-iphonesimulator/Viaggi.app
           # dati finti solo nel simulatore
           DIR=$(xcrun simctl get_app_container $PHONE it.gabri.viaggi data)/Documents; mkdir -p "$DIR"
-          echo '[{"id":"ITA","name":"Italia","iso2":"IT","status":"visited","rating":5,"note":""},{"id":"MAR","name":"Marocco","iso2":"MA","status":"wish","rating":0,"note":""},{"id":"c1","name":"London","iso2":"GB","lat":51.5,"lon":-0.12,"status":"visited","rating":0,"note":""}]' > "$DIR/marks.json"
+          echo '[{"id":"ITA","name":"Italia","iso2":"IT","status":"visited","rating":5,"note":""},{"id":"MAR","name":"Marocco","iso2":"MA","status":"wish","rating":0,"note":""},{"id":"c1","name":"Londra","iso2":"GB","lat":51.5,"lon":-0.12,"status":"visited","rating":0,"note":""}]' > "$DIR/marks.json"
           mkdir shots
           for t in 0 1 2; do
             xcrun simctl launch $PHONE it.gabri.viaggi -tab $t; sleep 12
