@@ -6,8 +6,9 @@ geo, cities_zip, alt_zip = sys.argv[1:4]
 features = []
 for f in json.load(open(geo, encoding="utf-8"))["features"]:
     p = f["properties"]
-    # Ashmore and Cartier share "AU": a city must count Australia only
-    iso2 = "" if p["ADM0_A3"] == "ATC" else p.get("ISO_A2_EH", "")
+    # Small Australian territories also carry "AU": a city must count Australia only
+    iso2 = p.get("ISO_A2_EH", "")
+    iso2 = "" if iso2 == "AU" and p["ADM0_A3"] != "AUS" else iso2
     features.append({"type": "Feature", "geometry": f["geometry"], "properties": {
         "id": p["ADM0_A3"], "name": p.get("NAME_IT") or p["NAME"],
         "iso2": "" if iso2 == "-99" else iso2, "continent": p["CONTINENT"]}})
